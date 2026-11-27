@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="Ücretsiz BIST temel ve teknik hisse tarama prototipi">
+<link rel="manifest" href="manifest.json">
+<title>BIST Akıllı Tarama Pro</title>
+<style>
+:root{--bg:#0b1220;--panel:#131e30;--panel2:#19263a;--line:#28374e;--txt:#edf3fb;--muted:#9aabc1;--green:#29c78a;--red:#ff6577;--gold:#f3c969;--blue:#70a7ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:18px 16px 12px;background:#101827;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
+.brand{font-weight:800;font-size:18px;letter-spacing:.2px}.sub{color:var(--muted);font-size:11px;margin-top:3px}
+nav{display:flex;gap:7px;overflow:auto;padding:10px 12px;background:#101827;position:sticky;top:65px;z-index:4}
+nav button,.btn{border:1px solid var(--line);background:var(--panel);color:var(--txt);border-radius:10px;padding:9px 12px;white-space:nowrap;font-weight:650}
+nav button.active,.btn.primary{background:#244b77;border-color:#37699e}
+main{padding:14px;max-width:1000px;margin:auto}.notice{background:#302b1d;border:1px solid #68582b;color:#f4dda0;border-radius:12px;padding:11px 12px;font-size:12px;line-height:1.45;margin-bottom:13px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:10px}
+.kpi small{color:var(--muted);display:block}.kpi strong{font-size:22px;display:block;margin-top:5px}
+h2{font-size:17px;margin:5px 0 12px}h3{font-size:14px;margin:0 0 9px}
+.muted{color:var(--muted)}.tiny{font-size:11px;color:var(--muted)}.positive{color:var(--green)}.negative{color:var(--red)}.gold{color:var(--gold)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.ticker{font-size:16px;font-weight:800}.pill{border-radius:30px;padding:4px 8px;background:#20344c;color:#b9d6fa;font-size:11px}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:10px 7px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted);font-weight:600}
+.tablewrap{overflow:auto}.score{font-weight:800;color:var(--gold)}input,select{width:100%;background:#0d1727;color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:10px;margin:5px 0 10px}
+label{font-size:12px;color:var(--muted)}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{cursor:pointer}.btn.small{font-size:11px;padding:7px 9px}
+section[hidden]{display:none!important}.stockrow{padding:11px 0;border-bottom:1px solid var(--line)}.bar{height:7px;background:#26354a;border-radius:9px;overflow:hidden;margin-top:7px}.bar span{display:block;height:100%;background:var(--green)}
+footer{padding:20px 14px;color:var(--muted);font-size:11px;text-align:center}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.formgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><div class="brand">📊 BIST AKILLI TARAMA PRO</div><div class="sub">Temel analiz • Teknik analiz • Değerleme • Risk</div></header>
+<nav id="tabs">
+<button class="active" data-tab="home">Genel Bakış</button><button data-tab="scanner">Hisse Tarama</button><button data-tab="watch">Takip Listem</button><button data-tab="valuation">Adil Değer</button><button data-tab="data">Veri Yükle</button><button data-tab="method">Puanlama</button>
+</nav>
+<main>
+<div class="notice"><b>Prototip / örnek veri uyarısı:</b> Ekrandaki örnek hisseler ve rakamlar gerçek zamanlı BIST verisi değildir. Gerçek analiz için kendi CSV verinizi yükleyin. Uygulama veri tarihi ve kaynağını ayrıca gösterir.</div>
+<section id="home">
+<div class="grid">
+<div class="card kpi"><small>Tarama havuzu</small><strong id="count">6</strong><span class="tiny">Örnek kayıt</span></div>
+<div class="card kpi"><small>Kalite puanı yüksek</small><strong id="qualityCount">2</strong><span class="tiny">Puan ≥ 70</span></div>
+<div class="card kpi"><small>Ucuzluk adayı</small><strong id="cheapCount">2</strong><span class="tiny">F/K ve PD/DD filtresi</span></div>
+<div class="card kpi"><small>Veri durumu</small><strong class="gold" style="font-size:16px">Demo</strong><span class="tiny">Canlı bağlantı yok</span></div>
+</div>
+<div class="card"><div class="row"><h2>Öne çıkan tarama sonuçları</h2><span class="pill">Örnek</span></div><div id="topStocks"></div></div>
+<div class="card"><h3>Uygulama modülleri</h3><div class="grid">
+<div><b>Temel analiz</b><p class="tiny">F/K, PD/DD, ROE, net borç, faaliyet nakdi, özkaynak büyümesi.</p></div>
+<div><b>Teknik analiz</b><p class="tiny">RSI, MACD, hareketli ortalama, hacim ve trend.</p></div>
+<div><b>Değerleme</b><p class="tiny">Çarpan karşılaştırması ve iskontolu değerleme alanları.</p></div>
+<div><b>Risk kontrolü</b><p class="tiny">Zarar, borç, nakit akışı ve veri eksikliği uyarıları.</p></div>
+</div></div>
+</section>
+<section id="scanner" hidden>
+<div class="card"><h2>Hisse tarama filtreleri</h2><div class="formgrid">
+<div><label>Minimum kalite puanı</label><input id="minScore" type="number" min="0" max="100" value="0"></div>
+<div><label>Maksimum F/K</label><input id="maxPE" type="number" min="0" step=".1" placeholder="Boş = tümü"></div>
+<div><label>Maksimum PD/DD</label><input id="maxPB" type="number" min="0" step=".1" placeholder="Boş = tümü"></div>
+<div><label>Minimum ROE (%)</label><input id="minROE" type="number" step=".1" placeholder="Boş = tümü"></div>
+</div><div class="actions"><button class="btn primary" id="scanBtn">Tara</button><button class="btn" id="resetBtn">Filtreleri sıfırla</button></div></div>
+<div class="card"><div class="tablewrap"><table><thead><tr><th>Hisse</th><th>F/K</th><th>PD/DD</th><th>ROE</th><th>Kalite</th><th>Risk</th></tr></thead><tbody id="scanRows"></tbody></table></div></div>
+</section>
+<section id="watch" hidden><div class="card"><h2>Takip listem</h2><p class="tiny">Yıldız simgesine dokunarak hisse ekleyip çıkarabilirsiniz. Liste bu cihazda saklanır.</p><div id="watchRows"></div></div></section>
+<section id="valuation" hidden>
+<div class="card">
+<h2>Adil değer • hedef fiyat • iskontolu alım</h2>
+<p class="tiny">Hesaplamalar yalnızca yüklediğiniz finansal veriler ve düzenlenebilir varsayımlarla yapılır. Bu ilk sürüm otomatik analist hedef fiyatı veya resmi değerleme değildir.</p>
+<div class="formgrid">
+<div><label>Hedef F/K çarpanı</label><input id="targetPE" type="number" min="0" step=".1" value="10"></div>
+<div><label>Hedef PD/DD çarpanı</label><input id="targetPB" type="number" min="0" step=".1" value="1.5"></div>
+<div><label>12 aylık büyüme varsayımı (%)</label><input id="targetGrowth" type="number" step=".1" value="15"></div>
+<div><label>Güvenlik marjı (%)</label><input id="margin" type="number" min="0" max="90" step=".1" value="25"></div>
+</div>
+<div class="actions"><button class="btn primary" id="calcValuation">Değerleri hesapla</button></div>
+</div>
+<div class="card">
+<div class="tablewrap"><table><thead><tr><th>Hisse</th><th>Son fiyat</th><th>Adil değer</th><th>Hedef fiyat</th><th>İskontolu fiyat</th><th>İskonto / prim</th></tr></thead><tbody id="valuationRows"></tbody></table></div>
+<p class="tiny">Adil değer = mevcut verilerle hesaplanabilen yöntemlerin ortalaması: EPS × hedef F/K, hisse başı defter değeri × hedef PD/DD ve varsa kullanıcı tarafından girilen DCF/hisse değeri. Negatif EPS ve negatif defter değeri yöntem dışı bırakılır. Hedef fiyat = adil değer × (1 + büyüme varsayımı). İskontolu fiyat = adil değer × (1 − güvenlik marjı).</p>
+</div>
+<div class="card"><h3>CSV'ye eklenecek değerleme sütunları</h3><p class="tiny">eps,bvps,dcf_value sütunlarını ekleyin. EPS = hisse başı kâr, BVPS = hisse başı defter değeri, DCF_VALUE = indirgenmiş nakit akışı modelinden hisse başına değer. EPS ve BVPS aynı dönem ve aynı pay adedi esasına dayanmalıdır.</p></div>
+</section>
+<section id="data" hidden>
+<div class="card"><h2>CSV veri yükleme</h2><p class="tiny">Excel veya Google E-Tablolar'dan CSV dışa aktararak yükleyin. Yüklenen veriler bu cihazda saklanır.</p>
+<input id="csvFile" type="file" accept=".csv,text/csv">
+<div class="actions"><button class="btn primary" id="loadCsv">CSV dosyasını içe aktar</button><button class="btn" id="exportCsv">Örnek şablonu indir</button><button class="btn" id="restoreDemo">Örnek veriye dön</button></div>
+<p class="tiny">Gerekli sütunlar: symbol,name,price,change,volume,pe,pb,roe,net_debt,operating_cash,equity_growth,rsi,macd,source,date</p>
+</div>
+<div class="card"><h3>Veri kaynakları ve doğruluk</h3><p class="tiny">Bu ilk sürüm harici sunucuya bağlanmaz. KAP finansal raporları, şirket bildirimleri ve açık veri kaynaklarından alınan veriler CSV ile içe aktarılabilir. Otomatik veri sağlayıcı entegrasyonu sonraki aşamadır; lisans ve kullanım koşulları kontrol edilmeden veri kazıma yapılmaz.</p></div>
+</section>
+<section id="method" hidden>
+<div class="card"><h2>100 puanlık değerlendirme modeli</h2>
+<div class="stockrow"><div class="row"><b>Finansal kalite</b><b>35 puan</b></div><div class="tiny">Faaliyet nakdi, kârlılık, özkaynak ve borçluluk.</div></div>
+<div class="stockrow"><div class="row"><b>Değerleme / ucuzluk</b><b>25 puan</b></div><div class="tiny">F/K, PD/DD ve sektör karşılaştırması. Tek başına düşük çarpan yeterli değildir.</div></div>
+<div class="stockrow"><div class="row"><b>Büyüme</b><b>20 puan</b></div><div class="tiny">Hasılat, faaliyet kârı, FAVÖK ve özkaynak büyümesi.</div></div>
+<div class="stockrow"><div class="row"><b>Teknik görünüm</b><b>10 puan</b></div><div class="tiny">RSI, MACD, trend ve hacim teyidi.</div></div>
+<div class="stockrow"><div class="row"><b>Risk kontrolü</b><b>10 puan</b></div><div class="tiny">Net borç, negatif nakit akışı, zarar ve veri kalitesi. Yüksek risk puanı düşürür.</div></div>
+<p class="tiny">Puanlar yatırım tavsiyesi değildir. Sektör farklılıkları, enflasyon muhasebesi, tek seferlik gelirler ve dönemsel etkiler ayrıca incelenmelidir. Eksik veri puanı yapay biçimde yükseltmez.</p></div>
+</section>
+</main>
+<footer>BIST AKILLI TARAMA PRO • İlk prototip • Yatırım tavsiyesi değildir</footer>
+<script>
+const demo=[
+{symbol:"THYAO",name:"Türk Hava Yolları",price:0,change:0,volume:0,pe:0,pb:0,roe:0,net_debt:0,operating_cash:0,equity_growth:0,rsi:50,macd:0,source:"Demo veri",date:"Örnek"},
+{symbol:"TUPRS",name:"Tüpraş",price:0,change:0,volume:0,pe:0,pb:0,roe:0,net_debt:0,operating_cash:0,equity_growth:0,rsi:50,macd:0,source:"Demo veri",date:"Örnek"},
+{symbol:"FROTO",name:"Ford Otosan",price:0,change:0,volume:0,pe:0,pb:0,roe:0,net_debt:0,operating_cash:0,equity_growth:0,rsi:50,macd:0,source:"Demo veri",date:"Örnek"},
+{symbol:"ASELS",name:"Aselsan",price:0,change:0,volume:0,pe:0,pb:0,roe:0,net_debt:0,operating_cash:0,equity_growth:0,rsi:50,macd:0,source:"Demo veri",date:"Örnek"},
+{symbol:"SISE",name:"Şişecam",price:0,change:0,volume:0,pe:0,pb:0,roe:0,net_debt:0,operating_cash:0,equity_growth:0,rsi:50,macd:0,source:"Demo veri",date:"Örnek"},
+{symbol:"ENKAI",name:"Enka İnşaat",price:0,change:0,volume:0,pe:0,pb:0,roe:0,net_debt:0,operating_cash:0,equity_growth:0,rsi:50,macd:0,source:"Demo veri",date:"Örnek"}
+];
+let stocks=JSON.parse(localStorage.getItem("bistStocks")||"null")||demo;
+let watch=JSON.parse(localStorage.getItem("bistWatch")||"[]");
+const $=id=>document.getElementById(id);
+function score(s){
+ let q=0;
+ if(Number(s.operating_cash)>0)q+=15;
+ if(Number(s.roe)>15)q+=10; else if(Number(s.roe)>0)q+=5;
+ if(Number(s.equity_growth)>0)q+=5;
+ if(Number(s.net_debt)<=0)q+=5; else if(Number(s.net_debt)>0)q+=2;
+ if(Number(s.pe)>0&&Number(s.pe)<12)q+=10; else if(Number(s.pe)>0&&Number(s.pe)<20)q+=5;
+ if(Number(s.pb)>0&&Number(s.pb)<1.5)q+=10; else if(Number(s.pb)>0&&Number(s.pb)<3)q+=5;
+ if(Number(s.rsi)>=40&&Number(s.rsi)<=65)q+=5;
+ if(Number(s.macd)>0)q+=5;
+ if(Number(s.change)>0)q+=2;
+ return Math.min(100,q);
+}
+function risk(s){let r=0;if(Number(s.net_debt)>0)r+=25;if(Number(s.operating_cash)<0)r+=30;if(Number(s.roe)<0)r+=20;if(Number(s.equity_growth)<0)r+=15;if(!s.date||!s.source)r+=10;return Math.min(100,r)}
+function save(){localStorage.setItem("bistStocks",JSON.stringify(stocks));localStorage.setItem("bistWatch",JSON.stringify(watch))}
+function render(){
+ $("count").textContent=stocks.length;
+ $("qualityCount").textContent=stocks.filter(s=>score(s)>=70).length;
+ $("cheapCount").textContent=stocks.filter(s=>Number(s.pe)>0&&Number(s.pe)<12&&Number(s.pb)>0&&Number(s.pb)<1.5).length;
+ $("topStocks").innerHTML=stocks.slice().sort((a,b)=>score(b)-score(a)).slice(0,5).map(s=>`<div class="stockrow"><div class="row"><div><span class="ticker">${s.symbol}</span><div class="tiny">${s.name}</div></div><div class="score">${score(s)}/100</div></div><div class="bar"><span style="width:${score(s)}%"></span></div><div class="tiny">Kaynak: ${s.source||"Belirtilmedi"} • Tarih: ${s.date||"Belirtilmedi"}</div></div>`).join("")||"Henüz veri yok";
+ renderScan();renderWatch();
+}
+function renderScan(){
+ const min=Number($("minScore").value||0),pe=$("maxPE").value,pb=$("maxPB").value,roe=$("minROE").value;
+ const rows=stocks.filter(s=>score(s)>=min&&(!pe||Number(s.pe)<=Number(pe))&&(!pb||Number(s.pb)<=Number(pb))&&(!roe||Number(s.roe)>=Number(roe)));
+ $("scanRows").innerHTML=rows.map(s=>`<tr><td><b>${s.symbol}</b><br><span class="tiny">${s.name}</span></td><td>${s.pe||"—"}</td><td>${s.pb||"—"}</td><td>${s.roe||"—"}%</td><td class="score">${score(s)}</td><td>${risk(s)}/100</td></tr>`).join("")||'<tr><td colspan="6">Filtreye uygun kayıt bulunamadı.</td></tr>';
+}
+function renderWatch(){
+ $("watchRows").innerHTML=watch.map(sym=>{let s=stocks.find(x=>x.symbol===sym);return s?`<div class="row stockrow"><div><b>${s.symbol}</b><div class="tiny">${s.name}</div></div><button class="btn small" onclick="removeWatch('${s.symbol}')">Listeden çıkar</button></div>`:""}).join("")||'<p class="tiny">Henüz takip hissesi eklemediniz. Tarama tablosundan ekleme özelliği sonraki sürümde genişletilecek.</p>';
+}
+window.removeWatch=sym=>{watch=watch.filter(x=>x!==sym);save();render()};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll("main section").forEach(x=>x.hidden=x.id!==b.dataset.tab)});
+$("scanBtn").onclick=renderScan;
+$("resetBtn").onclick=()=>{$("minScore").value=0;$("maxPE").value="";$("maxPB").value="";$("minROE").value="";renderScan()};
+function parseCSV(text){
+ const lines=text.replace(/\r/g,"").split("\n").filter(Boolean);if(lines.length<2)throw Error("CSV dosyasında veri satırı bulunamadı.");
+ const headers=lines[0].split(",").map(x=>x.trim().toLowerCase());
+ const required=["symbol","name","pe","pb","roe","net_debt","operating_cash"];
+ for(const h of required)if(!headers.includes(h))throw Error("Eksik sütun: "+h);
+ return lines.slice(1).map(line=>{let vals=line.split(",");let o={};headers.forEach((h,i)=>o[h]=(vals[i]||"").trim());return o}).filter(x=>x.symbol);
+}
+$("loadCsv").onclick=async()=>{let f=$("csvFile").files[0];if(!f){alert("Önce CSV dosyası seçin.");return}try{stocks=parseCSV(await f.text());save();render();alert(stocks.length+" kayıt yüklendi.")}catch(e){alert("CSV okunamadı: "+e.message)}};
+$("exportCsv").onclick=()=>{const csv="symbol,name,price,change,volume,pe,pb,roe,net_debt,operating_cash,equity_growth,rsi,macd,source,date\nTHYAO,Türk Hava Yolları,0,0,0,0,0,0,0,0,0,50,0,KAP/manuel,2026-11-27\n";let a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));a.download="bist_veri_sablonu.csv";a.click();URL.revokeObjectURL(a.href)};
+$("restoreDemo").onclick=()=>{stocks=demo;save();render()};
+
+function money(v){return Number.isFinite(v)?v.toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2}):"—"}
+function valuation(s){
+ const pe=Number($("targetPE").value), pb=Number($("targetPB").value);
+ const growth=Number($("targetGrowth").value), margin=Number($("margin").value);
+ let methods=[];
+ if(Number(s.eps)>0&&pe>0)methods.push(Number(s.eps)*pe);
+ if(Number(s.bvps)>0&&pb>0)methods.push(Number(s.bvps)*pb);
+ if(Number(s.dcf_value)>0)methods.push(Number(s.dcf_value));
+ if(!methods.length)return null;
+ const fair=methods.reduce((a,b)=>a+b,0)/methods.length;
+ return {fair,target:fair*(1+growth/100),discount:fair*(1-margin/100),upside:Number(s.price)>0?(fair/Number(s.price)-1)*100:null,methodCount:methods.length};
+}
+function renderValuation(){
+ $("valuationRows").innerHTML=stocks.map(s=>{
+  const v=valuation(s);
+  if(!v)return `<tr><td><b>${s.symbol}</b></td><td>${money(Number(s.price))}</td><td colspan="4" class="tiny">Değerleme için EPS, BVPS veya DCF verisi eksik</td></tr>`;
+  const cls=v.upside>=0?"positive":"negative";
+  return `<tr><td><b>${s.symbol}</b><br><span class="tiny">${v.methodCount} yöntem</span></td><td>${money(Number(s.price))}</td><td>${money(v.fair)}</td><td>${money(v.target)}</td><td>${money(v.discount)}</td><td class="${cls}">${v.upside===null?"—":(v.upside>0?"+":"")+v.upside.toFixed(1)+"%"}</td></tr>`;
+ }).join("")||'<tr><td colspan="6">Veri yok</td></tr>';
+}
+$("calcValuation").onclick=renderValuation;
+["targetPE","targetPB","targetGrowth","margin"].forEach(id=>$(id).addEventListener("change",renderValuation));
+const oldRender=render;
+render=function(){oldRender();renderValuation()};
+
+render();
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body></html>
